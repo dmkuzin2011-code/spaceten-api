@@ -3,7 +3,7 @@
 [ [english](README.md) | русский ]
 
 документация к api сайта [spaceten](https://144.31.192.138/). официальной нет, так что мы сами записали, что
-он умеет: по коду сайта, по живым ответам и по тому, чем пользуются наши программы. сверено 15.12.2026.
+он умеет: по коду сайта, по живым ответам и по тому, чем пользуются наши программы. сверено 16.12.2026.
 
 ## с чего начать
 
@@ -43,6 +43,7 @@ await fetch("/api/v1/me/profile", {
 | [notifications](docs/notifications.md) | уведомления и счётчики |
 | [friends-relationships-blocks-favorites](docs/friends-relationships-blocks-favorites.md) | друзья, заявки, отношения, чёрный список |
 | [media](docs/media.md) | загрузка и выдача картинок |
+| [ads](docs/ads.md) | баннеры в лентах блогов и бюллетеней |
 | [reports](docs/reports.md) | жалобы |
 | [site-limits](docs/site-limits.md) | что можно в html и css профиля, длины полей |
 | [frontend](docs/frontend.md) | адреса страниц сайта, классы и события |

@@ -4,7 +4,7 @@
 
 docs for the api behind [spaceten](https://144.31.192.138/). there are no official ones, so we wrote down what
 it can do ourselves: from the site's code, from real answers and from what our own apps use. checked on
-15 december 2026.
+16 december 2026.
 
 **the pages themselves are in russian for now.** paths, fields and code are the same in any language, and a
 translator handles the rest.
@@ -47,6 +47,7 @@ three things everybody trips over:
 | [notifications](docs/notifications.md) | notifications and counters |
 | [friends-relationships-blocks-favorites](docs/friends-relationships-blocks-favorites.md) | friends, requests, relationships, blocks |
 | [media](docs/media.md) | uploading and serving pictures |
+| [ads](docs/ads.md) | the banners in blog and bulletin lists |
 | [reports](docs/reports.md) | reports |
 | [site-limits](docs/site-limits.md) | what html and css a profile may have, field lengths |
 | [frontend](docs/frontend.md) | the site's page addresses, classes and events |

@@ -128,9 +128,17 @@
 
 `.st-profile-editor`, `.st-profile-edit-fields`, `textarea[name=html_css_code]`, `[name=about]`, `[name=meet]`, `[name=interests_*]`, `.st-theme-images` (картинки темы), `.legacy-status` (`/edit_status`: поля `status`, `mood`, `intro`), `.legacy-links` (`/edit_links`), `.legacy-photo-editor` (`/edit_photo`). При программной вставке значения сайт ждёт событие `input` с `bubbles:true` (так он сам обновляет поле при «Use this layout»).
 
+### Записи блога, бюллетени, реклама
+
+С 16.12 **[из кода]**: `.publication-code` (блок кода), `.publication-quote`, `.publication-quote-details` (сворачиваемая), `.publication-spoiler-frame` с кнопкой `.publication-spoiler` (закрыт) или `.publication-spoiler-revealed` (открыт; текста закрытого спойлера в DOM нет). Текст записи — `.blog-body`, начало в ленте — `.blog-entry-text`.
+
+Блок рекламы в лентах — `aside.st-ad-feed` (внутри `.st-ad-frame`, `.st-ad-creative[data-state=active|staged|outgoing]`, `.st-ad-link`), запросы — в [ads.md](ads.md).
+
 ### Мессенджер
 
 `.legacy-messenger.messenger-wrapper`, `.chat-item` (`.active`, `.pinned-chat`), `.unread-badge`, `.st-legacy-chat`, `.chat-header`, `.msgs-area`, `.message-wrap`, `#msg-<message_id>`, `.bubble`, `.bubble-text`, `.msg-time`, `.msg-status` («Read»/«Sent»), `.msg-reactions`, `.reaction-pill`, `.chat-pin-bar`, `.connection-status`, `.chat-send-restricted`, `.reply-compose`, `.attach-btn`, `.send-btn`.
+
+С 16.12 на странице беседы любая печатная клавиша без Ctrl/Alt/Cmd (кроме пробела) ставит курсор в поле сообщения, если фокус не в другом поле и не открыт `<dialog>` **[из кода]**. Своим горячим клавишам из одной буквы нужен `preventDefault()` раньше, чем событие дойдёт до `document`.
 
 ### Уведомления
 
@@ -145,6 +153,7 @@
 | `window` событие `spaceten:comment-posted` | после отправки комментария (картинки с ошибкой перезагружаются) |
 | `BroadcastChannel("spaceten-auth")`, сообщение `"credentials-changed"` | вкладки сообщают друг другу о смене аккаунта |
 | `localStorage["spaceten_email"]` | запомненный e-mail входа |
+| `sessionStorage["spaceten-ad-visit"]` | случайный UUID вкладки для учёта показов рекламы (с 16.12) |
 | звуки | `/public/sounds/nav.wav` (переходы), `post.wav` (публикация), `msg-send.wav`, `msg-receive.wav` (чат) |
 | WebSocket сводки | сайт сам открывает `/api/v1/chat/ws?summary=true`; встроиться можно, подменив `window.WebSocket` до загрузки сайта и слушая его пакеты (так делает web desktop, без лишнего соединения **[из наших программ]**) |
 

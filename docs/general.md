@@ -1,8 +1,8 @@
 # Общие правила api spaceten
 
-Документация собрана 09.12.2026 и сверена 15.12.2026 с текущим кодом сайта (`index-Y9-APrVm.js` и его части), публичными GET без входа и тем, что делают наши программы. Новое и исправленное помечено датой 15.12. Источники:
+Документация собрана 09.12.2026 и сверена 15.12 и 16.12.2026 с текущим кодом сайта (сейчас `index-CpyIroyc.js` и его части), публичными GET без входа и тем, что делают наши программы. Новое и исправленное помечено датой 15.12 или 16.12. Источники:
 
-1. **Код сайта** — минифицированный JavaScript SPA (React), 18 файлов: `index-*.js`, `profile-*`, `messenger-*`, `community-*`, `legacy-community-*`, `people-*`, `reporting-*`, `qr-login-*`, `profile-theme-*` и др. Все вызовы обёртки запросов и хуков данных выписаны по коду.
+1. **Код сайта** — минифицированный JavaScript SPA (React), 19 файлов: `index-*.js`, `profile-*`, `messenger-*`, `community-*`, `legacy-community-*`, `people-*`, `reporting-*`, `qr-login-*`, `profile-theme-*` и др. Все вызовы обёртки запросов и хуков данных выписаны по коду.
 2. **Живые ответы сервера** — только GET-запросы из вошедшей сессии тестового аккаунта (около 50 запросов). POST/PUT/PATCH/DELETE на живой сайт не отправлялись, `/auth/login|register|password|2fa|qr|account/delete` не вызывались.
 
 В каждом описании стоит пометка:
@@ -26,6 +26,7 @@
 | [notifications.md](notifications.md) | счётчики, ленты уведомлений, отметка «просмотрено/прочитано», настройки |
 | [friends-relationships-blocks-favorites.md](friends-relationships-blocks-favorites.md) | друзья и заявки, «отношения», блокировки, избранные люди |
 | [media.md](media.md) | загрузка картинок, статус обработки, выдача картинок |
+| [ads.md](ads.md) | баннеры в лентах блогов и бюллетеней (с 16.12) |
 | [reports.md](reports.md) | жалобы и обращения в поддержку, проверка статуса дела |
 | [site-limits.md](site-limits.md) | что пропускает и что вырезает отрисовка HTML/CSS профиля, лимиты полей |
 | [frontend.md](frontend.md) | маршруты сайта, режим `?embed=app`, полезные DOM-классы и события |
@@ -38,7 +39,8 @@ https://144.31.192.138/api/v1
 
 - Сертификат **обычный, от Let's Encrypt, выписан на сам IP-адрес** (в SAN — `IP Address:144.31.192.138`, поле subject пустое, издатель `YE2`), живёт около 6 дней и постоянно перевыпускается. Проверка по системным корням проходит без исключений **[живой ответ 15.12]**; наши программы (native, studio) ходят через `native-tls`, то есть с обычной проверкой Windows **[из наших программ]**. Отключать проверку не нужно, закреплять отпечаток нельзя — сменится через несколько дней. Раньше здесь было написано «самоподписанный» — это ошибка.
 - Сервер: nginx перед FastAPI-подобным бэкендом (ошибки валидации в формате pydantic, см. ниже).
-- Все ответы — `application/json` (кроме картинок `/media/{id}`), заголовок `Cache-Control: private, no-store` на всех JSON-ответах **[живой ответ]**.
+- Все ответы — `application/json` (кроме картинок: `/media/{id}`, `/ads/banners/{id}`), заголовок `Cache-Control: private, no-store` на JSON-ответах **[живой ответ]**; исключение — `/ads/playlist/*` (`public, max-age=20, s-maxage=30`) **[живой ответ 16.12]**.
+- Готового описания OpenAPI сайт не отдаёт: `/api/v1/openapi.json` → `404`, а `/openapi.json` — это обычная страница сайта, а не схема **[живой ответ 16.12]**.
 - Идентификаторы людей, публикаций, комментариев, бесед, картинок — UUID (`3f2504e0-4f89-41d3-9a0c-0305e82c3301`). Идентификаторы уведомлений — строки с числом (`"138490"`).
 - Время — ISO 8601 с часовым поясом UTC и микросекундами: `"2026-12-09T10:05:40.278982+00:00"`.
 - Там, где в пути стоит `{id}` человека, часто подходит и **username**: `/people/nova`, `/people/nova/friends`, `/people/nova/comments` — проверено. Но **не везде**: `/people/{id}/blog-subscription`, а также параметры `author` и `category` у `/entries` принимают только UUID, с ником — `422 uuid_parsing` **[живой ответ 15.12]**. Сайт сам кодирует его через `encodeURIComponent`.
@@ -118,6 +120,7 @@ async function request(path, method = "GET", body, signal) {
 | `GET /entries?compact=true` (без kind) | 422 | `loc:["query","kind"]`, `"Field required"` |
 | `GET /entries?kind=blog&page=0` | 422 | `"Input should be greater than or equal to 1"` |
 | `GET /notifications?category=xyz` | 422 | `"Input should be 'friends', 'relationships' or 'activity'"` |
+| `GET /ads/playlist/forum` | 422 | `"Input should be 'blog' or 'bulletin'"` |
 | `GET /me/requests?direction=x` | 422 | `"Input should be 'incoming' or 'outgoing'"` |
 
 Коды, на которые сайт реагирует особо **[из кода]**: `401/403` на `/auth/me` — «не вошёл»; `401, 403, 404, 410` — данные сразу выбрасываются из кэша; `409` в правах модератора — «данные устарели, перечитать».
@@ -190,6 +193,7 @@ if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail);
 - В ответе `/auth/account` есть e-mail владельца — не логировать.
 - Проверка URL на клиенте пропускает в CSS `data:image/svg+xml` (см. [site-limits.md](site-limits.md)), хотя тег `<svg>` вырезается.
 - Между 09.12 и 15.12 сайт заметно поменялся: появились разделы бюллетеней, картинки в блогах, `sensitive_content`, полное удаление беседы; капча теперь и при создании темы форума. Перед новой программой стоит сверить код сайта ещё раз.
+- К 16.12 добавились оформление текста в блогах и бюллетенях ([entries-blog-bulletins-forum.md](entries-blog-bulletins-forum.md#оформление-текста)) и баннеры ([ads.md](ads.md)). Старые адреса, параметры и сокеты не изменились.
 
 ## Прочее
 
@@ -265,5 +269,7 @@ if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail);
 | GET /media/{id}/status | Ж (404 на чужой, 401 без входа) П | media |
 | GET /media/{id} | Ж П | media |
 | GET /media/blocked-avatar/{user_id} | Ж (404) | media |
+| GET /ads/playlist/{placement} | Ж (пустой список) | ads |
+| GET /ads/banners/{id}, POST /ads/events | К | ads |
 | POST /reports, POST /reports/status | К | reports |
 | GET /support/donations | Ж | README |
