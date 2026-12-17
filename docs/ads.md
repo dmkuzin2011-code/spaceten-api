@@ -13,24 +13,27 @@
 - `placement` — `blog` или `bulletin`; другое → `422 "Input should be 'blog' or 'bulletin'"` **[живой ответ 16.12]**.
 - `Cache-Control: public, max-age=20, s-maxage=30` — не `no-store`, как у остальных ответов **[живой ответ 16.12]**.
 
-Ответ — массив. 16.12 он был пустой (`[]`) в обоих местах, поэтому поля элемента — **[из кода 16.12]**:
+Ответ — массив, может быть пустым (16.12 был `[]`). 17.12 в обоих местах было по одному элементу **[живой ответ 17.12]**:
 
 ```json
 [
   {
+    "id": "<ad_id>",
     "title": "название",
     "target_url": "https://example.com/",
-    "ends_at": "2026-12-20T12:00:00+00:00",
-    "banner": { "id": "<banner_id>", "token": "<token>", "width": 468, "height": 60, "animated": false }
+    "ends_at": "2026-12-20T12:00:00.123456+00:00",
+    "banner": { "width": 468, "height": 60, "animated": false, "id": "<banner_id>", "token": "<token>" }
   }
 ]
 ```
 
 | Поле | |
 |---|---|
+| `id` | id самого объявления; **не** равен `banner.id` **[живой ответ 17.12]** |
 | `title` | подпись картинки и ссылки |
 | `target_url` | куда ведёт; может быть пустым — тогда баннер не нажимается |
 | `ends_at` | после этого времени баннер не показывается |
+| `banner.id` | id картинки: для `GET /ads/banners/{id}` и `banner_id` в `POST /ads/events` |
 | `banner.token` | передаётся обратно в `POST /ads/events` |
 | `banner.animated` | есть движение; тем, кто просил меньше анимации, сайт показывает неподвижный вариант |
 
@@ -38,11 +41,13 @@
 
 ## GET /ads/banners/{id}
 
-Сама картинка. **[из кода 16.12]**
+Сама картинка, `{id}` — `banner.id` из списка. Вход не нужен. **[живой ответ 17.12]**
 
 | Параметр | |
 |---|---|
-| `still=true` | неподвижный вариант: сайт берёт его при `prefers-reduced-motion: reduce` и если анимированный не загрузился |
+| `still=true` | неподвижный вариант: сайт берёт его при `prefers-reduced-motion: reduce` и если анимированный не загрузился **[из кода 16.12]** |
+
+Ответ — `image/webp`, `Cache-Control: private, max-age=60, must-revalidate`, `Vary: Cookie, Authorization`; `ETag` — `"ad-<banner_id>-image"`, с `still=true` — `"ad-<banner_id>-still"`. Для баннера без анимации оба варианта одного размера.
 
 ## POST /ads/events
 

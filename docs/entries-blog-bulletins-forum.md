@@ -76,13 +76,13 @@
 | `expires_at` | string \| null | когда бюллетень исчезнет |
 | `editable_until` | string \| null | до какого времени автор может править: ровно 30 минут от `created_at` у блогов и бюллетеней; у тем форума и layouts — `null` (без срока). Срок меняет админ |
 | `my_marks` | string[] | мои отметки: `like`, `favorite` |
-| `likes`, `comment_count` | int | |
+| `likes`, `comment_count` | int | `comment_count` бывает больше, чем комментариев отдаёт сервер: у двух тем форума 17 против 16 и 15 против 12, и с входом, и без **[живой ответ 17.12]**. Сколько их видно на самом деле — `total` в [комментариях](comments-reactions-marks.md) |
 | `media` | string[] | id картинок |
 | `tags` | string[] | теги (у layouts) |
-| `preview` | string | только при `compact=true`: начало текста (до ~250 символов). Знаки оформления остаются как есть, конец может оборваться посреди выделения |
+| `preview` | string | только при `compact=true`: начало текста, до 250 символов. У `forum` и `layout` всегда пустая строка, даже когда текст есть **[живой ответ 17.12]**. Знаки оформления остаются как есть, конец может оборваться посреди выделения |
 | `category_name`, `category_slug` | string \| null | |
 
-Без `compact` ответ того же вида, но с полным `body` вместо `preview` (проверено: 20 элементов).
+Без `compact` ответ того же вида, но вместо `preview` — полный `body`, `theme_css` и `legacy_html`, то есть те же поля, что у `GET /entries/{id}` **[живой ответ 17.12]**.
 
 ```js
 const blogs = await fetch("/api/v1/entries?" + new URLSearchParams({ kind: "blog", compact: "true", page: 1 })).then(r => r.json());

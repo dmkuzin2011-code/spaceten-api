@@ -1,13 +1,13 @@
 # Общие правила api spaceten
 
-Документация собрана 09.12.2026 и сверена 15.12 и 16.12.2026 с текущим кодом сайта (сейчас `index-CpyIroyc.js` и его части), публичными GET без входа и тем, что делают наши программы. Новое и исправленное помечено датой 15.12 или 16.12. Источники:
+Документация собрана 09.12.2026 и сверена 15.12, 16.12 и 17.12.2026 с текущим кодом сайта (сейчас `index-CpyIroyc.js` и его части), публичными GET без входа и тем, что делают наши программы. Новое и исправленное помечено датой 15.12, 16.12 или 17.12. Источники:
 
 1. **Код сайта** — минифицированный JavaScript SPA (React), 19 файлов: `index-*.js`, `profile-*`, `messenger-*`, `community-*`, `legacy-community-*`, `people-*`, `reporting-*`, `qr-login-*`, `profile-theme-*` и др. Все вызовы обёртки запросов и хуков данных выписаны по коду.
 2. **Живые ответы сервера** — только GET-запросы из вошедшей сессии тестового аккаунта (около 50 запросов). POST/PUT/PATCH/DELETE на живой сайт не отправлялись, `/auth/login|register|password|2fa|qr|account/delete` не вызывались.
 
 В каждом описании стоит пометка:
 
-- **[живой ответ]** — форма ответа снята с настоящего ответа сервера 09.12.2026;
+- **[живой ответ]** — форма ответа снята с настоящего ответа сервера 09.12.2026; с датой — тогда, когда указано;
 - **[из кода]** — описано только по коду сайта (тела запросов точные, ответ — по тому, какие поля читает сайт);
 - **[из наших программ]** — подтверждено тем, что наши программы (spaceten studio, spaceten web desktop) этим пользуются.
 
@@ -119,6 +119,7 @@ async function request(path, method = "GET", body, signal) {
 | `GET /people?limit=100` | 422 | `"Input should be less than or equal to 48"` |
 | `GET /entries?compact=true` (без kind) | 422 | `loc:["query","kind"]`, `"Field required"` |
 | `GET /entries?kind=blog&page=0` | 422 | `"Input should be greater than or equal to 1"` |
+| `GET /comments/{id чужого комментария}` из вошедшей сессии | 404 | `"Comment not found."` |
 | `GET /notifications?category=xyz` | 422 | `"Input should be 'friends', 'relationships' or 'activity'"` |
 | `GET /ads/playlist/forum` | 422 | `"Input should be 'blog' or 'bulletin'"` |
 | `GET /me/requests?direction=x` | 422 | `"Input should be 'incoming' or 'outgoing'"` |
@@ -194,6 +195,7 @@ if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail);
 - Проверка URL на клиенте пропускает в CSS `data:image/svg+xml` (см. [site-limits.md](site-limits.md)), хотя тег `<svg>` вырезается.
 - Между 09.12 и 15.12 сайт заметно поменялся: появились разделы бюллетеней, картинки в блогах, `sensitive_content`, полное удаление беседы; капча теперь и при создании темы форума. Перед новой программой стоит сверить код сайта ещё раз.
 - К 16.12 добавились оформление текста в блогах и бюллетенях ([entries-blog-bulletins-forum.md](entries-blog-bulletins-forum.md#оформление-текста)) и баннеры ([ads.md](ads.md)). Старые адреса, параметры и сокеты не изменились.
+- 17.12 код сайта тот же, что 16.12. Заново сверены сами ответы: поля, типы и `null` у публичных адресов и у чтений из вошедшей сессии. Набор старых полей не изменился, уточнения помечены **[живой ответ 17.12]**.
 
 ## Прочее
 
@@ -230,7 +232,7 @@ if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail);
 | POST /chat/conversations | К П | chat |
 | DELETE /chat/conversations/{id} | К | chat |
 | GET /chat/candidates | Ж П | chat |
-| GET /chat/conversations/{id}/messages | К П | chat |
+| GET /chat/conversations/{id}/messages | Ж П | chat |
 | POST /chat/conversations/{id}/messages | К П | chat |
 | PATCH /chat/conversations/{id}/messages/{mid} | К П | chat |
 | PATCH /chat/conversations/{id}/preferences | К П | chat |
@@ -246,7 +248,7 @@ if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail);
 | PUT/DELETE /people/{id}/blog-subscription | К П | entries |
 | GET /people/{id}/comments, GET /entries/{id}/comments | Ж П | comments |
 | POST /people/{id}/comments, POST /entries/{id}/comments | К П | comments |
-| GET /comments/{id} | К (без входа — живой 401) | comments |
+| GET /comments/{id} | К (живые только 401 без входа и 404 на чужой) | comments |
 | PATCH /comments/{id}, DELETE /comments/{id} | К | comments |
 | PUT/DELETE /entries/{id}/comments/{cid}/pin | К | comments |
 | PATCH /comments/{id}/reaction | К П | comments |
@@ -266,10 +268,11 @@ if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail);
 | GET /me/relationships | Ж | friends |
 | POST /me/relationships, PUT/DELETE /me/relationships/{id} | К | friends |
 | POST /media | К П | media |
-| GET /media/{id}/status | Ж (404 на чужой, 401 без входа) П | media |
+| GET /media/{id}/status | Ж П | media |
 | GET /media/{id} | Ж П | media |
-| GET /media/blocked-avatar/{user_id} | Ж (404) | media |
-| GET /ads/playlist/{placement} | Ж (пустой список) | ads |
-| GET /ads/banners/{id}, POST /ads/events | К | ads |
+| GET /media/blocked-avatar/{user_id} | Ж (только 404 и 401) | media |
+| GET /ads/playlist/{placement} | Ж | ads |
+| GET /ads/banners/{id} | Ж | ads |
+| POST /ads/events | К | ads |
 | POST /reports, POST /reports/status | К | reports |
 | GET /support/donations | Ж | README |

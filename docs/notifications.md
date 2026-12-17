@@ -27,11 +27,11 @@ const c = await fetch("/api/v1/notifications/summary", { credentials: "same-orig
 
 ## GET /notifications
 
-Лента одной категории. **[живой ответ]** **[из наших программ]**
+Лента уведомлений. **[живой ответ]** **[из наших программ]**
 
 | Параметр | |
 |---|---|
-| `category` | **обязателен**: `activity`, `friends`, `relationships` (иначе 422) |
+| `category` | `activity`, `friends`, `relationships`; другое → `422`. Без него — не ошибка, а `200` с лентой той же формы **[живой ответ 17.12]**; отбирает ли сервер что-то сам, не видно: уведомление у нас было одно. Сайт передаёт всегда |
 | `before` | курсор: значение `next_before` из прошлого ответа |
 
 Ответ (имя отправителя заменено):
@@ -67,7 +67,7 @@ const c = await fetch("/api/v1/notifications/summary", { credentials: "same-orig
 | `seen_at` | string \| null | показано в списке |
 | `read_at` | string \| null | открыто (кликнуто) |
 | `actor_id`, `username`, `display_name`, `verified`, `support_badge` | | кто это сделал |
-| `avatar_id` | string \| null | аватар того, кто сделал (наша программа его использует; в живом ответе этого поля не было) |
+| `avatar_id` | string \| null | аватар того, кто сделал (наша программа его использует; в живых ответах 09.12 и 17.12 этого поля не было) |
 | `service_message` | string \| null | служебный текст (решение модерации и т. п.) — сайт показывает его вместо подписи |
 | `next_before` | string \| null | курсор следующей страницы, `null` — больше нет |
 

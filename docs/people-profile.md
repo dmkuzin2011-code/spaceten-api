@@ -111,7 +111,7 @@ const people = await fetch("/api/v1/people?" + new URLSearchParams({ q: "nova", 
 | `legacy_html` | bool | признак старого импортированного оформления |
 | `private` | bool | профиль только для друзей |
 | `comment_policy` | string | `everyone` / `friends` / `none` |
-| `can_comment` | bool | может ли **текущий** пользователь писать комментарий в этот профиль |
+| `can_comment` | bool | может ли **текущий** пользователь писать комментарий в этот профиль; без входа всегда `false`, даже при `comment_policy: "everyone"` **[живой ответ 17.12]** |
 | `friendship` | `null` \| `"accepted"` \| `"outgoing"` \| `"incoming"` | отношение текущего пользователя к этому человеку |
 | `favorite` | bool | этот человек у текущего пользователя в избранном |
 | `early_member` | bool | значок «First 100 Users» |
@@ -121,7 +121,7 @@ const people = await fetch("/api/v1/people?" + new URLSearchParams({ q: "nova", 
 | `views_count`, `friend_count`, `comment_count` | int | |
 | `theme_media` | string[] | id картинок, загруженных для темы профиля (адрес: `/api/v1/media/{id}`), не больше 12 |
 | `links` | `{id, label, url}[]` | ссылки на другие сайты |
-| `relationships` | object[] | подтверждённые «роли отношений»: `id`, `label`, `username`, `display_name`, `avatar_id`, `verified`, `support_badge` **[живой ответ 15.12]**. Чей это `id` — человека или самой роли — по ответу не видно, для ссылки на человека сайт берёт `username` |
+| `relationships` | object[] | подтверждённые «роли отношений»: `id`, `label`, `username`, `display_name`, `avatar_id`, `verified`, `support_badge` **[живой ответ 15.12]**. `id` — это id самой роли, а не человека: `GET /people/{этот id}` → `404` **[живой ответ 17.12]**. Для ссылки на человека нужен `username` |
 
 Какой вид профиля рисует сайт: если `html_css_code` не пуст **или** в `about`/`meet`/интересах есть `<style`, `<iframe` или атрибуты `style=`/`id=`/`class=` — «layout»-режим (вся разметка в Shadow DOM, см. [site-limits.md](site-limits.md)); иначе — классический профиль.
 

@@ -4,7 +4,7 @@
 
 docs for the api behind [spaceten](https://144.31.192.138/). there are no official ones, so we wrote down what
 it can do ourselves: from the site's code, from real answers and from what our own apps use. checked on
-16 december 2026.
+17 december 2026.
 
 **the pages themselves are in russian for now.** paths, fields and code are the same in any language, and a
 translator handles the rest.
